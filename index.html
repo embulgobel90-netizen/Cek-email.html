@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Kalkulator Pro - Login</title>
+<style>
+  body{display:flex;justify-content:center;align-items:center;height:100vh;background:#0a0a0a;font-family:sans-serif}
+  .box{background:#222;padding:25px;border-radius:20px;box-shadow:0 0 30px #00ff88;width:320px}
+  input{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #444;background:#111;color:#eee}
+  button{width:100%;padding:12px;margin-top:10px;border:none;border-radius:8px;background:#00ff88;color:#000;font-weight:bold;cursor:pointer}
+  button:disabled{background:#444;color:#777}
+  #calcBox{display:none}
+  #display{width:100%;height:60px;background:#000;color:#00ff88;font-size:32px;text-align:right;padding:10px;border:none;border-radius:10px;margin-bottom:15px;box-sizing:border-box}
+  .btns{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .btns button{width:100%;height:60px;font-size:20px;background:#333;color:#eee}
+  .btns button:hover{background:#444}
+  .op{background:#ff9500!important;color:#000!important}
+  .equal{background:#00ff88!important;color:#000!important;grid-column:span 2}
+  .clear{background:#ff3b30!important;color:#fff!important}
+  .msg{padding:10px;margin-top:10px;border-radius:6px;text-align:center;display:none;animation:shake 0.3s infinite alternate}
+  .error{background:#330000;color:#ff5555}
+  .banned{background:#440000;color:#ff0000;border:2px solid #ff0000}
+  @keyframes shake {0%{transform:translateY(-3px)} 100%{transform:translateY(3px)}}
+</style>
+</head>
+<body>
+
+<!-- BOX LOGIN -->
+<div class="box" id="loginBox">
+  <h2 style="color:#00ff88;text-align:center">🔒 Login Dulu</h2>
+  <input type="email" id="email" placeholder="Email">
+  <input type="password" id="pass" placeholder="Password">
+  <button id="loginBtn" onclick="login()">Masuk</button>
+  <div id="loginMsg" class="msg error"></div>
+</div>
+
+<!-- BOX KALKULATOR -->
+<div class="box" id="calcBox">
+  <h2 style="color:#00ff88;text-align:center">🧮 Kalkulator Pro</h2>
+  <input type="text" id="display" disabled>
+  <div class="btns">
+    <button class="clear" onclick="clearDisplay()">C</button>
+    <button onclick="del()">DEL</button>
+    <button class="op" onclick="append('/')">/</button>
+    <button class="op" onclick="append('*')">×</button>
+
+    <button onclick="append('7')">7</button>
+    <button onclick="append('8')">8</button>
+    <button onclick="append('9')">9</button>
+    <button class="op" onclick="append('-')">-</button>
+
+    <button onclick="append('4')">4</button>
+    <button onclick="append('5')">5</button>
+    <button onclick="append('6')">6</button>
+    <button class="op" onclick="append('+')">+</button>
+
+    <button onclick="append('1')">1</button>
+    <button onclick="append('2')">2</button>
+    <button onclick="append('3')">3</button>
+    <button class="equal" onclick="calculate()">=</button>
+
+    <button onclick="append('0')" style="grid-column:span 2">0</button>
+    <button onclick="append('.')">.</button>
+  </div>
+  <button style="background:#555;color:#eee;margin-top:15px" onclick="logout()">Logout</button>
+</div>
+
+<script>
+let failCount = parseInt(localStorage.getItem('fail') || '0');
+const MAX_FAIL = 3;
+
+// CEK BANNED
+if(localStorage.getItem('bannedCalc') === 'true'){
+  document.body.innerHTML = `<div class="box banned"><h2>🚫 AKUN DIKUNCI PERMANEN</h2><p>Terlalu banyak salah login</p></div>`;
+}
+
+function showMsg(text){
+  let msg = document.getElementById('loginMsg');
+  msg.innerText = text;
+  msg.style.display = 'block';
+}
+
+function login(){
+  let email = document.getElementById('email').value;
+  let pass = document.getElementById('pass').value;
+  
+  // Akun beneran buat test
+  const benarEmail = "admin@security.com";
+  const benarPass = "12345";
+
+  if(email === "" || pass === ""){
+    showMsg("❌ Email dan Password wajib diisi!");
+    return;
+  }
+
+  if(email === benarEmail && pass === benarPass){
+    // SUKSES
+    localStorage.setItem('fail', 0);
+    document.getElementById('loginBox').style.display = 'none';
+    document.getElementById('calcBox').style.display = 'block';
+  } else {
+    // SALAH
+    failCount++;
+    localStorage.setItem('fail', failCount);
+    showMsg(`⚠️ Email/Password salah! Percobaan ${failCount}/${MAX_FAIL}`);
+    
+    if(failCount >= MAX_FAIL){
+      localStorage.setItem('bannedCalc', 'true');
+      showMsg("🚫 AKUN DIKUNCI PERMANEN!");
+      setTimeout(()=>location.reload(), 2000);
+    }
+  }
+}
+
+function logout(){
+  document.getElementById('calcBox').style.display = 'none';
+  document.getElementById('loginBox').style.display = 'block';
+  document.getElementById('email').value = "";
+  document.getElementById('pass').value = "";
+}
+
+// FUNGSI KALKULATOR
+let display = document.getElementById('display');
+function append(val){ display.value += val; }
+function clearDisplay(){ display.value = ''; }
+function del(){ display.value = display.value.slice(0, -1); }
+function calculate(){
+  try{ display.value = eval(display.value); }
+  catch{ display.value = 'Error'; }
+}
+</script>
+</body>
+</html>
